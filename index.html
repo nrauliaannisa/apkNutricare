@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NutriCare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --green: #00c896;
+  --green-dark: #00a87e;
+  --green-light: #e6faf5;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --red: #ef4444;
+  --orange: #f97316;
+  --yellow: #fbbf24;
+  --purple: #8b5cf6;
+  --bg: #f0f4f8;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text2: #64748b;
+  --text3: #94a3b8;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); font-family:'Plus Jakarta Sans',sans-serif; color:var(--text); overflow-x:hidden; }
+
+/* ── WRAPPER ── */
+.shell {
+  max-width:430px; min-height:100dvh; background:var(--surface);
+  margin:0 auto; position:relative; overflow:hidden;
+  box-shadow:0 0 60px rgba(0,0,0,0.15);
+}
+
+/* ── SCREENS ── */
+.screen { display:none; min-height:100dvh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ═══════════════════════════════
+   SPLASH
+═══════════════════════════════ */
+#splashScreen {
+  background:linear-gradient(145deg,#00c896 0%,#2563eb 100%);
+  align-items:center; justify-content:center; gap:16px; text-align:center;
+}
+.splash-icon {
+  width:100px; height:100px; background:rgba(255,255,255,.2);
+  border-radius:30px; display:flex; align-items:center; justify-content:center;
+  font-size:44px; color:white;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+#splashScreen h1 { font-family:'Syne',sans-serif; font-size:40px; color:white; letter-spacing:-1px; }
+#splashScreen p { color:rgba(255,255,255,.8); font-size:15px; }
+.splash-dots { display:flex; gap:8px; margin-top:20px; }
+.splash-dots span { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.4); }
+.splash-dots span:nth-child(2) { animation:blink .9s .3s infinite; }
+.splash-dots span:nth-child(3) { animation:blink .9s .6s infinite; }
+@keyframes blink { 0%,100%{background:rgba(255,255,255,.4)} 50%{background:white} }
+
+/* ═══════════════════════════════
+   WELCOME
+═══════════════════════════════ */
+#welcomeScreen { padding:0; justify-content:flex-end; }
+.welcome-hero {
+  flex:1; background:linear-gradient(145deg,#00c896,#2563eb);
+  position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.welcome-hero img { width:100%; height:100%; object-fit:cover; opacity:.25; position:absolute; inset:0; }
+.welcome-hero-text { position:relative; text-align:center; padding:40px 20px; }
+.welcome-hero-text h1 { font-family:'Syne',sans-serif; font-size:38px; color:white; letter-spacing:-1px; line-height:1.1; }
+.welcome-hero-text p { color:rgba(255,255,255,.8); margin-top:10px; font-size:15px; }
+.welcome-card {
+  background:var(--surface); border-radius:32px 32px 0 0;
+  padding:32px 24px 40px; margin-top:-20px; position:relative;
+}
+.welcome-card h2 { font-size:22px; font-weight:700; margin-bottom:6px; }
+.welcome-card p { color:var(--text2); font-size:14px; margin-bottom:24px; }
+.btn-row { display:flex; gap:12px; }
+.btn { display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 20px; border:none; border-radius:var(--radius-sm);
+  font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; transition:.2s; }
+.btn-primary { background:var(--green); color:white; flex:1; }
+.btn-primary:hover { background:var(--green-dark); transform:translateY(-1px); }
+.btn-outline { background:transparent; color:var(--green); border:2px solid var(--green); flex:1; }
+.btn-outline:hover { background:var(--green-light); }
+.btn-full { width:100%; margin-top:12px; }
+.btn-red { background:var(--red); color:white; }
+.btn-red:hover { background:#dc2626; }
+.btn-blue { background:var(--blue); color:white; }
+.btn-blue:hover { background:#1d4ed8; }
+
+/* ═══════════════════════════════
+   AUTH SCREENS
+═══════════════════════════════ */
+.auth-screen { padding:24px; flex:1; overflow-y:auto; }
+.auth-header { margin-bottom:28px; }
+.auth-header .back-btn {
+  width:40px; height:40px; border-radius:12px; background:var(--surface2);
+  border:none; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:20px; color:var(--text);
+}
+.auth-header h2 { font-family:'Syne',sans-serif; font-size:28px; letter-spacing:-0.5px; }
+.auth-header p { color:var(--text2); margin-top:4px; font-size:14px; }
+
+.input-wrap { margin-bottom:16px; }
+.input-wrap label { font-size:13px; font-weight:600; color:var(--text2); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+.input-field {
+  width:100%; padding:14px 16px; background:var(--surface2); border:2px solid var(--border);
+  border-radius:var(--radius-sm); font-size:15px; font-family:inherit; color:var(--text);
+  transition:.2s; outline:none;
+}
+.input-field:focus { border-color:var(--green); background:var(--green-light); }
+.input-icon-wrap { position:relative; }
+.input-icon-wrap .input-field { padding-left:46px; }
+.input-icon-wrap i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:15px; }
+
+.role-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.role-card {
+  border:2px solid var(--border); border-radius:var(--radius-sm); padding:16px 12px;
+  text-align:center; cursor:pointer; transition:.2s; background:var(--surface2);
+}
+.role-card.selected { border-color:var(--green); background:var(--green-light); }
+.role-card i { font-size:24px; color:var(--text3); margin-bottom:8px; display:block; }
+.role-card.selected i { color:var(--green); }
+.role-card span { font-size:13px; font-weight:600; color:var(--text2); }
+.role-card.selected span { color:var(--green-dark); }
+
+/* ═══════════════════════════════
+   DASHBOARD LAYOUT
+═══════════════════════════════ */
+.dashboard { flex:1; display:flex; flex-direction:column; padding-bottom:80px; overflow-y:auto; }
+.topbar {
+  padding:20px 20px 0; display:flex; justify-content:space-between; align-items:center;
+  position:sticky; top:0; background:var(--surface); z-index:10; padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.profile-info { display:flex; align-items:center; gap:12px; }
+.avatar {
+  width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,var(--green),var(--blue));
+  display:flex; align-items:center; justify-content:center; font-size:18px; color:white; font-weight:700;
+}
+.profile-info h3 { font-size:15px; font-weight:700; }
+.profile-info small { color:var(--text3); font-size:12px; }
+.topbar-actions { display:flex; gap:8px; }
+.icon-btn {
+  width:40px; height:40px; border-radius:12px; background:var(--surface2); border:none;
+  cursor:pointer; font-size:16px; color:var(--text2); display:flex; align-items:center; justify-content:center;
+  transition:.2s;
+}
+.icon-btn:hover { background:var(--border); color:var(--text); }
+
+.dash-content { padding:16px 20px; flex:1; }
+
+/* ── STATUS CARD ── */
+.status-banner {
+  border-radius:var(--radius); padding:20px; margin-bottom:16px;
+  background:linear-gradient(135deg,#00c896,#00a87e); color:white; position:relative; overflow:hidden;
+}
+.status-banner::after {
+  content:''; position:absolute; right:-20px; top:-20px;
+  width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.1);
+}
+.status-banner h3 { font-size:13px; font-weight:500; opacity:.85; margin-bottom:8px; }
+.status-row { display:flex; gap:20px; align-items:center; }
+.status-item { }
+.status-item .val { font-size:22px; font-weight:800; font-family:'Syne',sans-serif; }
+.status-item .lbl { font-size:11px; opacity:.75; }
+.status-badge {
+  margin-left:auto; background:rgba(255,255,255,.25); backdrop-filter:blur(4px);
+  padding:8px 14px; border-radius:30px; font-size:13px; font-weight:700; z-index:1; position:relative;
+}
+
+/* ── SECTION TITLE ── */
+.section-title { font-size:16px; font-weight:700; margin:20px 0 12px; color:var(--text); }
+
+/* ── MENU GRID ── */
+.menu-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:4px; }
+.menu-item {
+  background:var(--surface2); border-radius:var(--radius); padding:18px 16px;
+  cursor:pointer; transition:.2s; border:2px solid var(--border); display:flex; flex-direction:column; gap:10px;
+}
+.menu-item:hover { border-color:var(--green); background:var(--green-light); transform:translateY(-2px); box-shadow:var(--shadow); }
+.menu-item:active { transform:scale(.97); }
+.menu-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.menu-item p { font-size:13px; font-weight:600; color:var(--text); }
+.menu-item small { font-size:11px; color:var(--text3); }
+
+/* ── CARD ── */
+.card {
+  background:var(--surface); border-radius:var(--radius); padding:16px;
+  border:1px solid var(--border); margin-bottom:14px; box-shadow:var(--shadow);
+}
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.card-title { font-size:14px; font-weight:700; color:var(--text); }
+.card-badge { font-size:11px; padding:4px 10px; border-radius:20px; font-weight:600; }
+.badge-green { background:var(--green-light); color:var(--green-dark); }
+.badge-blue { background:var(--blue-light); color:var(--blue); }
+.badge-orange { background:#fff7ed; color:var(--orange); }
+
+/* ── CHAT MSG ── */
+.msg { padding:10px 14px; border-radius:14px; margin-bottom:8px; font-size:14px; line-height:1.5; max-width:85%; }
+.msg-ai { background:var(--surface2); border:1px solid var(--border); color:var(--text); align-self:flex-start; border-bottom-left-radius:4px; }
+.msg-user { background:var(--green); color:white; align-self:flex-end; border-bottom-right-radius:4px; }
+.msg-time { font-size:10px; color:var(--text3); margin-top:2px; }
+#chatMessages { display:flex; flex-direction:column; max-height:350px; overflow-y:auto; padding:4px 0; gap:2px; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position:fixed; bottom:0; width:100%; max-width:430px; background:var(--surface);
+  display:flex; justify-content:space-around; align-items:center;
+  padding:10px 0 20px; border-top:1px solid var(--border); z-index:100;
+}
+.nav-btn { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:4px 12px; border-radius:12px; transition:.2s; }
+.nav-btn i { font-size:20px; color:var(--text3); transition:.2s; }
+.nav-btn span { font-size:10px; color:var(--text3); font-weight:500; transition:.2s; }
+.nav-btn.active i, .nav-btn.active span { color:var(--green); }
+.nav-btn:hover i, .nav-btn:hover span { color:var(--text); }
+
+/* ── PASIEN LIST ── */
+.pasien-item {
+  display:flex; align-items:center; gap:12px; padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.pasien-item:last-child { border-bottom:none; }
+.pasien-avatar {
+  width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:15px; flex-shrink:0;
+}
+.pasien-info { flex:1; }
+.pasien-info .name { font-weight:600; font-size:14px; }
+.pasien-info .detail { font-size:12px; color:var(--text3); margin-top:2px; }
+.pasien-status { font-size:11px; padding:4px 10px; border-radius:20px; font-weight:600; }
+
+/* ── TABS ── */
+.tabs { display:flex; gap:8px; margin-bottom:16px; overflow-x:auto; padding-bottom:4px; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab-btn {
+  padding:8px 16px; border-radius:20px; border:2px solid var(--border); background:var(--surface2);
+  font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; color:var(--text2); transition:.2s; font-family:inherit;
+}
+.tab-btn.active { background:var(--green); border-color:var(--green); color:white; }
+
+/* ── FOOD LOG ── */
+.food-entry { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.food-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.food-info { flex:1; }
+.food-info .fname { font-weight:600; font-size:14px; }
+.food-info .fdetail { font-size:12px; color:var(--text3); }
+.food-cal { font-size:14px; font-weight:700; color:var(--orange); }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap { margin-bottom:14px; }
+.progress-label { display:flex; justify-content:space-between; margin-bottom:6px; }
+.progress-label span { font-size:13px; font-weight:600; }
+.progress-label small { font-size:12px; color:var(--text3); }
+.progress-bar { height:8px; background:var(--border); border-radius:20px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:20px; transition:width .5s ease; }
+
+/* ── STAT CARDS ── */
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.stat-card { background:var(--surface2); border-radius:var(--radius); padding:16px; border:1px solid var(--border); }
+.stat-card .s-val { font-size:26px; font-weight:800; font-family:'Syne',sans-serif; }
+.stat-card .s-lbl { font-size:12px; color:var(--text3); margin-top:2px; }
+.stat-card .s-icon { font-size:20px; margin-bottom:8px; }
+
+/* ── WEIGHT LOG ── */
+.weight-entry { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+.weight-entry:last-child { border-bottom:none; }
+.weight-val { font-weight:700; font-size:16px; }
+.weight-change { font-size:12px; font-weight:600; }
+.weight-change.down { color:var(--green); }
+.weight-change.up { color:var(--red); }
+
+/* ── PROFILE SCREEN ── */
+.profile-header { background:linear-gradient(135deg,var(--green),var(--blue)); padding:32px 20px 80px; text-align:center; color:white; }
+.profile-header .big-avatar {
+  width:80px; height:80px; border-radius:24px; background:rgba(255,255,255,.3);
+  display:inline-flex; align-items:center; justify-content:center; font-size:34px; font-weight:800;
+  margin-bottom:12px; border:3px solid rgba(255,255,255,.5);
+}
+.profile-body { padding:0 20px; margin-top:-50px; }
+.profile-card { background:var(--surface); border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:14px; }
+.info-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.info-row:last-child { border-bottom:none; }
+.info-row span:first-child { color:var(--text2); }
+.info-row span:last-child { font-weight:600; }
+.menu-list-item {
+  display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); cursor:pointer; transition:.2s;
+}
+.menu-list-item:last-child { border-bottom:none; }
+.menu-list-item:hover { padding-left:4px; }
+.menu-list-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.menu-list-item .title { font-size:14px; font-weight:600; flex:1; }
+.menu-list-item .arrow { color:var(--text3); font-size:12px; }
+
+/* ── LOADING ── */
+.loading-dots { display:flex; gap:4px; align-items:center; padding:10px 14px; }
+.loading-dots span { width:7px; height:7px; border-radius:50%; background:var(--text3); animation:bounce .9s infinite; }
+.loading-dots span:nth-child(2) { animation-delay:.15s; }
+.loading-dots span:nth-child(3) { animation-delay:.3s; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+/* ── CHAT INPUT ── */
+.chat-input-row { display:flex; gap:10px; margin-top:12px; align-items:center; }
+.chat-input-row input { flex:1; padding:12px 16px; background:var(--surface2); border:2px solid var(--border); border-radius:var(--radius-sm); font-size:14px; font-family:inherit; outline:none; color:var(--text); transition:.2s; }
+.chat-input-row input:focus { border-color:var(--green); background:var(--green-light); }
+.send-btn { width:46px; height:46px; border-radius:var(--radius-sm); background:var(--green); border:none; color:white; font-size:18px; cursor:pointer; flex-shrink:0; transition:.2s; }
+.send-btn:hover { background:var(--green-dark); }
+.send-btn:disabled { background:var(--border); cursor:default; }
+
+/* ── DIAGNOSIS ── */
+.diag-item { padding:14px; background:var(--surface2); border-radius:var(--radius-sm); border-left:4px solid var(--green); margin-bottom:10px; }
+.diag-item h4 { font-size:14px; font-weight:700; margin-bottom:4px; }
+.diag-item p { font-size:13px; color:var(--text2); line-height:1.5; }
+
+/* ── REPORT ── */
+.report-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.report-row:last-child { border-bottom:none; }
+
+/* ── NOTIFICATION ── */
+.notif-item { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.notif-item:last-child { border-bottom:none; }
+.notif-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.notif-title { font-size:14px; font-weight:600; }
+.notif-sub { font-size:12px; color:var(--text3); margin-top:2px; }
+.notif-time { font-size:11px; color:var(--text3); margin-top:4px; }
+
+/* ── TOAST ── */
+#toast {
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:#0f172a; color:white; padding:10px 20px; border-radius:30px; font-size:13px;
+  font-weight:600; opacity:0; transition:.3s; z-index:999; white-space:nowrap;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+/* ─────────────── RESPONSIVE ─────────────── */
+@media (min-width:430px) {
+  .shell { box-shadow:0 0 60px rgba(0,0,0,0.25); }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ═══════ SPLASH ═══════ -->
+<section class="screen active" id="splashScreen">
+  <div class="splash-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+  <h1>NutriCare</h1>
+  <p>Aplikasi Asuhan Gizi Digital</p>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+</section>
+
+<!-- ═══════ WELCOME ═══════ -->
+<section class="screen" id="welcomeScreen">
+  <div class="welcome-hero">
+    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?q=80&w=1200&auto=format&fit=crop" alt="Healthy Food">
+    <div class="welcome-hero-text">
+      <h1>Hidup Sehat<br>Dimulai dari Sini</h1>
+      <p>Pantau gizi & kesehatan Anda setiap hari</p>
+    </div>
+  </div>
+  <div class="welcome-card">
+    <h2>Selamat Datang 👋</h2>
+    <p>Mulai perjalanan hidup sehat Anda bersama NutriCare.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="showScreen('loginScreen')">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk
+      </button>
+      <button class="btn btn-outline" onclick="showScreen('registerScreen')">
+        <i class="fa-solid fa-user-plus"></i> Daftar
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ LOGIN ═══════ -->
+<section class="screen" id="loginScreen">
+  <div class="auth-screen">
+    <div class="auth-header">
+      <button class="back-btn" onclick="showScreen('welcomeScreen')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>Selamat Datang<br>Kembali 👋</h2>
+      <p>Masuk ke akun Anda untuk melanjutkan</p>
+    </div>
+
+    <div class="input-wrap">
+      <label>Username</label>
+      <div class="input-icon-wrap">
+        <i class="fa-solid fa-user"></i>
+        <input class="input-field" type="text" id="loginUser" placeholder="Masukkan username">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Password</label>
+      <div class="input-icon-wrap">
+        <i class="fa-solid fa-lock"></i>
+        <input class="input-field" type="password" id="loginPass" placeholder="Masukkan password">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Masuk Sebagai</label>
+      <div class="role-grid">
+        <div class="role-card" id="rolePatient" onclick="selectRole('pasien')">
+          <i class="fa-solid fa-user-injured"></i>
+          <span>Pasien</span>
+        </div>
+        <div class="role-card" id="roleAG" onclick="selectRole('ag')">
+          <i class="fa-solid fa-user-doctor"></i>
+          <span>Ahli Gizi</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="login()">Masuk</button>
+    <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--text3)">
+      Belum punya akun? <span style="color:var(--green);font-weight:700;cursor:pointer" onclick="showScreen('registerScreen')">Daftar sekarang</span>
+    </p>
+  </div>
+</section>
+
+<!-- ═══════ REGISTER ═══════ -->
+<section class="screen" id="registerScreen">
+  <div class="auth-screen">
+    <div class="auth-header">
+      <button class="back-btn" onclick="showScreen('welcomeScreen')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>Buat Akun<br>Baru ✨</h2>
+      <p>Isi data diri Anda untuk mendaftar</p>
+    </div>
+    <div class="input-wrap">
+      <label>Nama Lengkap</label>
+      <div class="input-icon-wrap"><i class="fa-solid fa-user"></i>
+        <input class="input-field" type="text" id="regNama" placeholder="Nama lengkap Anda">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Email</label>
+      <div class="input-icon-wrap"><i class="fa-solid fa-envelope"></i>
+        <input class="input-field" type="email" id="regEmail" placeholder="email@contoh.com">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Username</label>
+      <div class="input-icon-wrap"><i class="fa-solid fa-at"></i>
+        <input class="input-field" type="text" id="regUser" placeholder="Username unik Anda">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Password</label>
+      <div class="input-icon-wrap"><i class="fa-solid fa-lock"></i>
+        <input class="input-field" type="password" id="regPass" placeholder="Minimal 6 karakter">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="register()">Buat Akun</button>
+    <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--text3)">
+      Sudah punya akun? <span style="color:var(--green);font-weight:700;cursor:pointer" onclick="showScreen('loginScreen')">Masuk</span>
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     DASHBOARD PASIEN
+═══════════════════════════════════ -->
+<section class="screen" id="pasienDashboard">
+  <div class="dashboard">
+    <div class="topbar">
+      <div class="profile-info">
+        <div class="avatar" id="pasienAvatar">N</div>
+        <div>
+          <h3 id="pasienName">Nur Aulia</h3>
+          <small>🩺 Pasien</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="showPasienSection('notif')"><i class="fa-solid fa-bell"></i></button>
+      </div>
+    </div>
+
+    <div class="dash-content" id="pasienContent">
+      <!-- HOME default content loaded by JS -->
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-btn active" id="pnav-home" onclick="showPasienSection('home')">
+      <i class="fa-solid fa-house"></i><span>Beranda</span>
+    </div>
+    <div class="nav-btn" id="pnav-log" onclick="showPasienSection('asupan')">
+      <i class="fa-solid fa-utensils"></i><span>Asupan</span>
+    </div>
+    <div class="nav-btn" id="pnav-chat" onclick="showPasienSection('konsultasi')">
+      <i class="fa-solid fa-comment-medical"></i><span>Konsultasi</span>
+    </div>
+    <div class="nav-btn" id="pnav-profile" onclick="showPasienSection('profile')">
+      <i class="fa-solid fa-user"></i><span>Profil</span>
+    </div>
+  </nav>
+</section>
+
+<!-- ═══════════════════════════════════
+     DASHBOARD AHLI GIZI
+═══════════════════════════════════ -->
+<section class="screen" id="agDashboard">
+  <div class="dashboard">
+    <div class="topbar">
+      <div class="profile-info">
+        <div class="avatar" style="background:linear-gradient(135deg,var(--blue),var(--purple))">D</div>
+        <div>
+          <h3>Dr. Siti Rahayu</h3>
+          <small>🥗 Ahli Gizi</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="showAgSection('notif')"><i class="fa-solid fa-bell"></i></button>
+      </div>
+    </div>
+
+    <div class="dash-content" id="agContent">
+      <!-- loaded by JS -->
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-btn active" id="anav-home" onclick="showAgSection('home')">
+      <i class="fa-solid fa-house"></i><span>Beranda</span>
+    </div>
+    <div class="nav-btn" id="anav-pasien" onclick="showAgSection('pasien')">
+      <i class="fa-solid fa-users"></i><span>Pasien</span>
+    </div>
+    <div class="nav-btn" id="anav-monitor" onclick="showAgSection('monitoring')">
+      <i class="fa-solid fa-chart-line"></i><span>Monitor</span>
+    </div>
+    <div class="nav-btn" id="anav-profile" onclick="showAgSection('profile')">
+      <i class="fa-solid fa-user"></i><span>Profil</span>
+    </div>
+  </nav>
+</section>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// DATA DUMMY
+// ============================================================
+const dummyPasien = [
+  {id:1,nama:'Budi Santoso',usia:45,diagnosa:'Hipertensi',status:'Berisiko',bb:78,tb:170,penyakit:'Hipertensi'},
+  {id:2,nama:'Sari Dewi',usia:32,diagnosa:'Status Gizi Normal',status:'Normal',bb:55,tb:162,penyakit:'Diabetes'},
+  {id:3,nama:'Ahmad Fauzi',usia:58,diagnosa:'Gizi Lebih',status:'Tinggi',bb:95,tb:168,penyakit:'Ginjal Kronik'},
+  {id:4,nama:'Rina Marlina',usia:28,diagnosa:'Kurang Gizi',status:'Rendah',bb:42,tb:158,penyakit:'Anemia'},
+  {id:5,nama:'Pak Darto',usia:61,diagnosa:'Asam Urat',status:'Berisiko',bb:82,tb:165,penyakit:'Asam Urat'},
+];
+
+const foodLog = [
+  {nama:'Nasi Putih',icon:'🍚',kal:260,karbo:'57g',protein:'5g',bg:'#fff7ed'},
+  {nama:'Ayam Bakar',icon:'🍗',kal:200,karbo:'0g',protein:'28g',bg:'#f0fdf4'},
+  {nama:'Sayur Bayam',icon:'🥬',kal:45,karbo:'7g',protein:'3g',bg:'#f0fdf4'},
+  {nama:'Jeruk',icon:'🍊',kal:62,karbo:'15g',protein:'1g',bg:'#fff7ed'},
+  {nama:'Susu',icon:'🥛',kal:120,karbo:'12g',protein:'8g',bg:'#eff6ff'},
+];
+
+const weightHistory = [
+  {tgl:'1 Jan',bb:60,change:null},
+  {tgl:'8 Jan',bb:59.2,change:-0.8},
+  {tgl:'15 Jan',bb:58.5,change:-0.7},
+  {tgl:'22 Jan',bb:57.8,change:-0.7},
+  {tgl:'29 Jan',bb:57.1,change:-0.7},
+  {tgl:'5 Feb',bb:56.5,change:-0.6},
+  {tgl:'12 Feb',bb:54,change:-2.5},
+];
+
+let chatHistory = [];
+let selectedRole = '';
+
+// ============================================================
+// UTILS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function selectRole(r) {
+  selectedRole = r;
+  document.getElementById('rolePatient').classList.toggle('selected', r==='pasien');
+  document.getElementById('roleAG').classList.toggle('selected', r==='ag');
+}
+
+function setActiveNav(prefix, key) {
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(b => b.classList.remove('active'));
+  const el = document.getElementById(`${prefix}${key}`);
+  if(el) el.classList.add('active');
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function login() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(!u||!p||!selectedRole){ showToast('⚠️ Lengkapi semua data!'); return; }
+  localStorage.setItem('ncUser', u);
+  localStorage.setItem('ncRole', selectedRole);
+  document.getElementById('pasienName').textContent = u;
+  document.getElementById('pasienAvatar').textContent = u[0].toUpperCase();
+  if(selectedRole==='pasien'){
+    showScreen('pasienDashboard');
+    showPasienSection('home');
+  } else {
+    showScreen('agDashboard');
+    showAgSection('home');
+  }
+  showToast('✅ Login berhasil!');
+}
+
+function register() {
+  const nama = document.getElementById('regNama').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const user = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value.trim();
+  if(!nama||!email||!user||!pass){ showToast('⚠️ Lengkapi semua data!'); return; }
+  if(pass.length<6){ showToast('⚠️ Password minimal 6 karakter'); return; }
+  showToast('✅ Akun berhasil dibuat!');
+  setTimeout(() => showScreen('loginScreen'), 1000);
+}
+
+function logout() {
+  localStorage.removeItem('ncUser');
+  localStorage.removeItem('ncRole');
+  selectedRole = '';
+  showScreen('welcomeScreen');
+  showToast('👋 Berhasil logout');
+}
+
+// ============================================================
+// PASIEN SECTIONS
+// ============================================================
+function showPasienSection(key) {
+  setActiveNav('pnav-', key);
+  const c = document.getElementById('pasienContent');
+  if(key==='home') c.innerHTML = pasienHome();
+  else if(key==='asupan') c.innerHTML = pasienAsupan();
+  else if(key==='konsultasi') { c.innerHTML = chatbotHTML(); chatHistory=[]; }
+  else if(key==='profile') c.innerHTML = pasienProfile();
+  else if(key==='monitoring') c.innerHTML = pasienMonitoring();
+  else if(key==='riwayat') c.innerHTML = pasienRiwayat();
+  else if(key==='notif') c.innerHTML = notifHTML();
+
+  if(key==='home') setTimeout(drawBBChart, 100);
+  if(key==='asupan') setTimeout(drawNutrisiChart, 100);
+}
+
+function pasienHome() {
+  return `
+  <div class="status-banner">
+    <h3>Status Gizi Saya</h3>
+    <div class="status-row">
+      <div class="status-item"><div class="val">54 <small style="font-size:14px">kg</small></div><div class="lbl">Berat Badan</div></div>
+      <div class="status-item"><div class="val">160 <small style="font-size:14px">cm</small></div><div class="lbl">Tinggi Badan</div></div>
+      <div class="status-badge">✅ Normal</div>
+    </div>
+  </div>
+
+  <p class="section-title">Menu Utama</p>
+  <div class="menu-grid">
+    <div class="menu-item" onclick="showPasienSection('asupan')">
+      <div class="menu-icon" style="background:#fff7ed;color:var(--orange)"><i class="fa-solid fa-utensils"></i></div>
+      <p>Asupan Makan</p><small>Catat makanan hari ini</small>
+    </div>
+    <div class="menu-item" onclick="showPasienSection('monitoring')">
+      <div class="menu-icon" style="background:#f0fdf4;color:var(--green)"><i class="fa-solid fa-weight-scale"></i></div>
+      <p>Monitor BB</p><small>Perkembangan berat badan</small>
+    </div>
+    <div class="menu-item" onclick="showPasienSection('konsultasi')">
+      <div class="menu-icon" style="background:#eff6ff;color:var(--blue)"><i class="fa-solid fa-comment-medical"></i></div>
+      <p>Konsultasi AI</p><small>Tanya ahli gizi AI</small>
+    </div>
+    <div class="menu-item" onclick="showPasienSection('riwayat')">
+      <div class="menu-icon" style="background:#fdf4ff;color:var(--purple)"><i class="fa-solid fa-notes-medical"></i></div>
+      <p>Riwayat</p><small>Lihat rekam medis</small>
+    </div>
+  </div>
+
+  <p class="section-title">Perkembangan Berat Badan</p>
+  <div class="card">
+    <canvas id="bbChartCanvas" height="140"></canvas>
+  </div>
+
+  <p class="section-title">Kebutuhan Gizi Hari Ini</p>
+  <div class="card">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>🔥 Kalori</span><small>1245 / 1800 kkal</small></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:69%;background:var(--orange)"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>🥩 Protein</span><small>65 / 90g</small></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:72%;background:var(--blue)"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>🌾 Karbohidrat</span><small>180 / 250g</small></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:72%;background:var(--green)"></div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>🥑 Lemak</span><small>40 / 65g</small></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:62%;background:var(--yellow)"></div></div>
+    </div>
+  </div>
+
+  <p class="section-title">Pesan Ahli Gizi</p>
+  <div class="card">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">👩‍⚕️</div>
+      <div>
+        <p style="font-size:13px;font-weight:700;margin-bottom:4px">Dr. Siti Rahayu</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.5">Halo! Ingat kurangi konsumsi garam ya. Targetkan minum 8 gelas air hari ini 💧</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:4px">09:30 pagi</p>
+      </div>
+    </div>
+  </div>
+  `;
+}
+
+function pasienAsupan() {
+  const total = foodLog.reduce((a,f)=>a+f.kal,0);
+  return `
+  <div class="tabs">
+    <button class="tab-btn active">Hari Ini</button>
+    <button class="tab-btn">Kemarin</button>
+    <button class="tab-btn">Minggu Ini</button>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="s-icon" style="color:var(--orange)">🔥</div>
+      <div class="s-val" style="color:var(--orange)">${total}</div>
+      <div class="s-lbl">Total Kalori</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon" style="color:var(--blue)">🥩</div>
+      <div class="s-val" style="color:var(--blue)">45g</div>
+      <div class="s-lbl">Protein</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <canvas id="nutrisiChart" height="140"></canvas>
+  </div>
+
+  <p class="section-title">Catatan Makanan</p>
+  <div class="card">
+    ${foodLog.map(f=>`
+    <div class="food-entry">
+      <div class="food-icon" style="background:${f.bg};font-size:22px">${f.icon}</div>
+      <div class="food-info">
+        <div class="fname">${f.nama}</div>
+        <div class="fdetail">Karbo ${f.karbo} · Protein ${f.protein}</div>
+      </div>
+      <div class="food-cal">${f.kal} kkal</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="input-wrap" style="margin-top:8px">
+    <label>Tambah Makanan</label>
+    <div style="display:flex;gap:8px">
+      <input class="input-field" id="foodInput" placeholder="Nama makanan..." style="flex:1">
+      <button class="btn btn-primary" style="width:auto;padding:0 16px" onclick="addFood()">+ Tambah</button>
+    </div>
+  </div>
+  `;
+}
+
+function addFood() {
+  const v = document.getElementById('foodInput').value.trim();
+  if(!v) return;
+  const emojis = ['🍜','🥗','🥘','🍱','🥙','🍛'];
+  foodLog.push({nama:v, icon:emojis[Math.floor(Math.random()*emojis.length)], kal:Math.floor(Math.random()*300+50), karbo:Math.floor(Math.random()*40)+'g', protein:Math.floor(Math.random()*20)+'g', bg:'#f0fdf4'});
+  showToast('✅ Makanan ditambahkan!');
+  showPasienSection('asupan');
+}
+
+function pasienMonitoring() {
+  return `
+  <p class="section-title">Riwayat Berat Badan</p>
+  <div class="card">
+    <canvas id="monitorChart" height="160"></canvas>
+  </div>
+
+  <p class="section-title">Log Berat Badan</p>
+  <div class="card">
+    ${weightHistory.map(w=>`
+    <div class="weight-entry">
+      <div>
+        <div style="font-size:13px;font-weight:600">${w.tgl}</div>
+        ${w.change ? `<div class="weight-change down">↓ ${Math.abs(w.change)} kg dari sebelumnya</div>` : '<div class="weight-change" style="color:var(--text3)">Awal pengukuran</div>'}
+      </div>
+      <div class="weight-val">${w.bb} kg</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="input-wrap" style="margin-top:8px">
+    <label>Catat Berat Badan Hari Ini</label>
+    <div style="display:flex;gap:8px">
+      <input class="input-field" id="bbInput" type="number" placeholder="Contoh: 53.5" style="flex:1">
+      <button class="btn btn-primary" style="width:auto;padding:0 16px" onclick="addBB()">Simpan</button>
+    </div>
+  </div>
+  `;
+  setTimeout(drawMonitorChart, 100);
+}
+
+function addBB() {
+  const v = parseFloat(document.getElementById('bbInput').value);
+  if(!v||v<20||v>300){ showToast('⚠️ Masukkan berat badan yang valid!'); return; }
+  const last = weightHistory[weightHistory.length-1].bb;
+  weightHistory.push({tgl:'Hari ini', bb:v, change:+(v-last).toFixed(1)});
+  showToast('✅ Berat badan dicatat!');
+  showPasienSection('monitoring');
+}
+
+function pasienRiwayat() {
+  return `
+  <p class="section-title">Rekam Medis & Riwayat</p>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Informasi Pasien</span>
+      <span class="card-badge badge-green">Aktif</span>
+    </div>
+    <div class="info-row"><span>Nama</span><span>Nur Aulia</span></div>
+    <div class="info-row"><span>Usia</span><span>25 Tahun</span></div>
+    <div class="info-row"><span>Jenis Kelamin</span><span>Perempuan</span></div>
+    <div class="info-row"><span>Golongan Darah</span><span>O+</span></div>
+    <div class="info-row"><span>Alergi</span><span>Tidak ada</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Diagnosis Gizi</span></div>
+    <div class="diag-item">
+      <h4>Status Gizi Normal</h4>
+      <p>IMT: 21.1 — Berat dan tinggi badan dalam rentang normal. Pertahankan pola makan seimbang.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Riwayat Konsultasi</span></div>
+    ${[{tgl:'12 Feb 2025',hal:'Evaluasi berat badan bulanan',dok:'Dr. Siti'},{tgl:'10 Jan 2025',hal:'Konsultasi pola makan',dok:'Dr. Siti'},{tgl:'5 Des 2024',hal:'Pemeriksaan awal',dok:'Dr. Siti'}].map(r=>`
+    <div class="report-row">
+      <div><div style="font-size:13px;font-weight:600">${r.hal}</div><div style="font-size:11px;color:var(--text3)">${r.dok} · ${r.tgl}</div></div>
+      <span class="card-badge badge-blue">Selesai</span>
+    </div>`).join('')}
+  </div>
+  `;
+}
+
+function pasienProfile() {
+  const u = localStorage.getItem('ncUser') || 'Nur Aulia';
+  return `
+  <div style="margin:-16px -20px 0">
+    <div class="profile-header">
+      <div class="big-avatar">${u[0].toUpperCase()}</div>
+      <h2 style="font-size:20px;font-weight:800">${u}</h2>
+      <p style="font-size:13px;opacity:.8">Pasien · NutriCare</p>
+    </div>
+    <div class="profile-body">
+      <div class="profile-card">
+        <div class="card-header"><span class="card-title">Data Diri</span></div>
+        <div class="info-row"><span>Nama</span><span>${u}</span></div>
+        <div class="info-row"><span>Email</span><span>${u.toLowerCase()}@email.com</span></div>
+        <div class="info-row"><span>IMT</span><span>21.1 (Normal)</span></div>
+        <div class="info-row"><span>Ahli Gizi</span><span>Dr. Siti Rahayu</span></div>
+      </div>
+      <div class="profile-card">
+        <div class="menu-list-item" onclick="showToast('🚧 Fitur segera hadir!')">
+          <div class="menu-list-icon" style="background:#fff7ed;color:var(--orange)"><i class="fa-solid fa-gear"></i></div>
+          <span class="title">Pengaturan Akun</span><i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+        <div class="menu-list-item" onclick="showToast('🚧 Fitur segera hadir!')">
+          <div class="menu-list-icon" style="background:#eff6ff;color:var(--blue)"><i class="fa-solid fa-bell"></i></div>
+          <span class="title">Notifikasi</span><i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+        <div class="menu-list-item" onclick="showToast('🚧 Fitur segera hadir!')">
+          <div class="menu-list-icon" style="background:#f0fdf4;color:var(--green)"><i class="fa-solid fa-shield"></i></div>
+          <span class="title">Privasi & Keamanan</span><i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+        <div class="menu-list-item" onclick="logout()">
+          <div class="menu-list-icon" style="background:#fef2f2;color:var(--red)"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+          <span class="title" style="color:var(--red)">Keluar</span><i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+}
+
+// ============================================================
+// AHLI GIZI SECTIONS
+// ============================================================
+function showAgSection(key) {
+  setActiveNav('anav-', key);
+  const c = document.getElementById('agContent');
+  if(key==='home') c.innerHTML = agHome();
+  else if(key==='pasien') c.innerHTML = agPasien();
+  else if(key==='monitoring') c.innerHTML = agMonitoring();
+  else if(key==='diagnosis') c.innerHTML = agDiagnosis();
+  else if(key==='laporan') c.innerHTML = agLaporan();
+  else if(key==='profile') c.innerHTML = agProfile();
+  else if(key==='notif') c.innerHTML = notifHTML();
+
+  if(key==='monitoring') setTimeout(drawAgChart, 100);
+}
+
+function agHome() {
+  return `
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="s-icon" style="color:var(--blue)">👥</div>
+      <div class="s-val" style="color:var(--blue)">128</div>
+      <div class="s-lbl">Total Pasien</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon" style="color:var(--green)">✅</div>
+      <div class="s-val" style="color:var(--green)">94</div>
+      <div class="s-lbl">Pasien Aktif</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon" style="color:var(--orange)">⚠️</div>
+      <div class="s-val" style="color:var(--orange)">22</div>
+      <div class="s-lbl">Perlu Perhatian</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon" style="color:var(--purple)">📋</div>
+      <div class="s-val" style="color:var(--purple)">12</div>
+      <div class="s-lbl">Konsultasi Hari Ini</div>
+    </div>
+  </div>
+
+  <p class="section-title">Menu Cepat</p>
+  <div class="menu-grid">
+    <div class="menu-item" onclick="showAgSection('pasien')">
+      <div class="menu-icon" style="background:#eff6ff;color:var(--blue)"><i class="fa-solid fa-user-group"></i></div>
+      <p>Data Pasien</p><small>Kelola semua pasien</small>
+    </div>
+    <div class="menu-item" onclick="showAgSection('diagnosis')">
+      <div class="menu-icon" style="background:#fdf4ff;color:var(--purple)"><i class="fa-solid fa-stethoscope"></i></div>
+      <p>Diagnosis Gizi</p><small>Panduan diagnosis</small>
+    </div>
+    <div class="menu-item" onclick="showAgSection('monitoring')">
+      <div class="menu-icon" style="background:#f0fdf4;color:var(--green)"><i class="fa-solid fa-chart-pie"></i></div>
+      <p>Monitoring</p><small>Pantau perkembangan</small>
+    </div>
+    <div class="menu-item" onclick="showAgSection('laporan')">
+      <div class="menu-icon" style="background:#fff7ed;color:var(--orange)"><i class="fa-solid fa-file-medical"></i></div>
+      <p>Laporan</p><small>Lihat laporan gizi</small>
+    </div>
+  </div>
+
+  <p class="section-title">Pasien Terbaru</p>
+  <div class="card">
+    ${dummyPasien.slice(0,3).map(p=>`
+    <div class="pasien-item">
+      <div class="pasien-avatar">${p.nama[0]}</div>
+      <div class="pasien-info">
+        <div class="name">${p.nama}</div>
+        <div class="detail">${p.usia} thn · ${p.penyakit}</div>
+      </div>
+      <span class="pasien-status card-badge ${p.status==='Normal'?'badge-green':p.status==='Tinggi'?'badge-orange':'badge-blue'}">${p.status}</span>
+    </div>`).join('')}
+  </div>
+  `;
+}
+
+function agPasien() {
+  let list = [...dummyPasien];
+  const storedExtra = JSON.parse(localStorage.getItem('extraPasien')||'[]');
+  list = [...list, ...storedExtra];
+
+  return `
+  <div class="input-wrap" style="margin-bottom:12px">
+    <div class="input-icon-wrap">
+      <i class="fa-solid fa-search"></i>
+      <input class="input-field" id="searchInput" placeholder="Cari pasien..." oninput="filterPasien(this.value)">
+    </div>
+  </div>
+
+  <div class="card" id="pasienList">
+    ${list.map((p,i)=>`
+    <div class="pasien-item" id="pi-${i}">
+      <div class="pasien-avatar" style="background:linear-gradient(135deg,hsl(${i*60},70%,50%),hsl(${i*60+40},70%,40%))">${p.nama[0]}</div>
+      <div class="pasien-info">
+        <div class="name">${p.nama}</div>
+        <div class="detail">${p.usia||'—'} thn · ${p.penyakit||p.diagnosa||'—'} · ${p.bb||'—'} kg</div>
+      </div>
+      <span class="pasien-status card-badge ${p.status==='Normal'?'badge-green':p.status==='Tinggi'?'badge-orange':'badge-blue'}">${p.status||'—'}</span>
+    </div>`).join('')}
+  </div>
+
+  <p class="section-title">Tambah Pasien Baru</p>
+  <div class="card">
+    <div class="input-wrap">
+      <label>Nama Pasien</label>
+      <input class="input-field" id="newPasienNama" placeholder="Nama lengkap">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="input-wrap">
+        <label>Usia</label>
+        <input class="input-field" id="newPasienUsia" type="number" placeholder="Tahun">
+      </div>
+      <div class="input-wrap">
+        <label>Berat (kg)</label>
+        <input class="input-field" id="newPasienBB" type="number" placeholder="kg">
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label>Diagnosa / Penyakit</label>
+      <input class="input-field" id="newPasienDiag" placeholder="Contoh: Hipertensi">
+    </div>
+    <button class="btn btn-primary" style="margin-top:4px" onclick="tambahPasienBaru()">+ Tambah Pasien</button>
+  </div>
+  `;
+}
+
+function filterPasien(q) {
+  const items = document.querySelectorAll('[id^="pi-"]');
+  items.forEach(el => {
+    const txt = el.textContent.toLowerCase();
+    el.style.display = txt.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function tambahPasienBaru() {
+  const nama = document.getElementById('newPasienNama').value.trim();
+  const usia = document.getElementById('newPasienUsia').value.trim();
+  const bb = document.getElementById('newPasienBB').value.trim();
+  const diag = document.getElementById('newPasienDiag').value.trim();
+  if(!nama){ showToast('⚠️ Nama pasien wajib diisi!'); return; }
+  const extra = JSON.parse(localStorage.getItem('extraPasien')||'[]');
+  extra.push({nama,usia,bb,penyakit:diag,status:'Normal'});
+  localStorage.setItem('extraPasien', JSON.stringify(extra));
+  showToast('✅ Pasien berhasil ditambahkan!');
+  showAgSection('pasien');
+}
+
+function agMonitoring() {
+  return `
+  <p class="section-title">Ringkasan Status Gizi</p>
+  <div class="card">
+    <canvas id="agChart" height="160"></canvas>
+  </div>
+
+  <p class="section-title">Distribusi Pasien</p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="s-icon" style="color:var(--green)">✅</div><div class="s-val" style="color:var(--green)">72</div><div class="s-lbl">Status Normal</div></div>
+    <div class="stat-card"><div class="s-icon" style="color:var(--orange)">⚠️</div><div class="s-val" style="color:var(--orange)">28</div><div class="s-lbl">Berisiko</div></div>
+    <div class="stat-card"><div class="s-icon" style="color:var(--red)">🔴</div><div class="s-val" style="color:var(--red)">18</div><div class="s-lbl">Kritis</div></div>
+    <div class="stat-card"><div class="s-icon" style="color:var(--blue)">💧</div><div class="s-val" style="color:var(--blue)">10</div><div class="s-lbl">Dehidrasi</div></div>
+  </div>
+
+  <p class="section-title">Pasien Perlu Perhatian</p>
+  <div class="card">
+    ${dummyPasien.filter(p=>p.status!=='Normal').map(p=>`
+    <div class="pasien-item">
+      <div class="pasien-avatar" style="background:var(--red);opacity:.8">${p.nama[0]}</div>
+      <div class="pasien-info">
+        <div class="name">${p.nama}</div>
+        <div class="detail">${p.penyakit} · BB ${p.bb} kg</div>
+      </div>
+      <span class="pasien-status card-badge badge-orange">${p.status}</span>
+    </div>`).join('')}
+  </div>
+  `;
+}
+
+function agDiagnosis() {
+  const diagList = [
+    {kondisi:'Hipertensi',rekomendasi:'Diet rendah garam (< 2g/hari), perbanyak kalium dari buah & sayur, hindari makanan olahan.',warna:'var(--red)'},
+    {kondisi:'Diabetes Melitus',rekomendasi:'Kontrol karbohidrat sederhana, utamakan indeks glikemik rendah, makan teratur 5-6x kecil.',warna:'var(--orange)'},
+    {kondisi:'Gagal Ginjal Kronik',rekomendasi:'Batasi protein (0.6-0.8g/kg), kurangi fosfor & kalium, kontrol cairan harian.',warna:'var(--purple)'},
+    {kondisi:'Asam Urat',rekomendasi:'Hindari jeroan, daging merah, alkohol & makanan tinggi purin. Perbanyak minum air.',warna:'var(--blue)'},
+    {kondisi:'Anemia',rekomendasi:'Tingkatkan asupan zat besi (daging, kacang, bayam), konsumsi vitamin C untuk penyerapan.',warna:'var(--green)'},
+    {kondisi:'Obesitas',rekomendasi:'Defisit kalori 500 kkal/hari, tingkatkan aktivitas fisik, batasi gula dan lemak jenuh.',warna:'var(--yellow)'},
+  ];
+  return `
+  <p class="section-title">Panduan Diagnosis Gizi</p>
+  ${diagList.map(d=>`
+  <div class="diag-item" style="border-left-color:${d.warna}">
+    <h4>${d.kondisi}</h4>
+    <p>${d.rekomendasi}</p>
+  </div>`).join('')}
+  `;
+}
+
+function agLaporan() {
+  return `
+  <p class="section-title">Laporan Bulanan</p>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Februari 2025</span><span class="card-badge badge-green">Selesai</span></div>
+    <div class="report-row"><span>Total Pasien Ditangani</span><strong>128</strong></div>
+    <div class="report-row"><span>Konsultasi Dilakukan</span><strong>312</strong></div>
+    <div class="report-row"><span>Pasien Status Normal</span><strong>72 (56%)</strong></div>
+    <div class="report-row"><span>Pasien Status Berisiko</span><strong>38 (30%)</strong></div>
+    <div class="report-row"><span>Pasien Status Kritis</span><strong>18 (14%)</strong></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Diagnosis Terbanyak</span></div>
+    ${[{nama:'Hipertensi',jml:42,pct:33},{nama:'Diabetes',jml:31,pct:24},{nama:'Obesitas',jml:22,pct:17},{nama:'Asam Urat',jml:18,pct:14}].map(d=>`
+    <div style="margin-bottom:12px">
+      <div class="progress-label"><span>${d.nama}</span><small>${d.jml} pasien</small></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${d.pct}%;background:var(--blue)"></div></div>
+    </div>`).join('')}
+  </div>
+  `;
+}
+
+function agProfile() {
+  return `
+  <div style="margin:-16px -20px 0">
+    <div class="profile-header" style="background:linear-gradient(135deg,var(--blue),var(--purple))">
+      <div class="big-avatar">D</div>
+      <h2 style="font-size:20px;font-weight:800">Dr. Siti Rahayu</h2>
+      <p style="font-size:13px;opacity:.8">Ahli Gizi Klinis · NutriCare</p>
+    </div>
+    <div class="profile-body">
+      <div class="profile-card">
+        <div class="card-header"><span class="card-title">Informasi Profesional</span></div>
+        <div class="info-row"><span>Nama</span><span>Dr. Siti Rahayu</span></div>
+        <div class="info-row"><span>STR</span><span>STR-GZ-2021-0042</span></div>
+        <div class="info-row"><span>Spesialisasi</span><span>Gizi Klinik</span></div>
+        <div class="info-row"><span>RS/Klinik</span><span>RSUD Harapan Sehat</span></div>
+        <div class="info-row"><span>Pengalaman</span><span>8 Tahun</span></div>
+      </div>
+      <div class="profile-card">
+        <div class="menu-list-item" onclick="showToast('🚧 Fitur segera hadir!')">
+          <div class="menu-list-icon" style="background:#eff6ff;color:var(--blue)"><i class="fa-solid fa-gear"></i></div>
+          <span class="title">Pengaturan</span><i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+        <div class="menu-list-item" onclick="logout()">
+          <div class="menu-list-icon" style="background:#fef2f2;color:var(--red)"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+          <span class="title" style="color:var(--red)">Keluar</span><i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+}
+
+// ============================================================
+// CHATBOT (Claude AI)
+// ============================================================
+function chatbotHTML() {
+  return `
+  <p class="section-title">Konsultasi AI Gizi</p>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="background:linear-gradient(135deg,var(--green),var(--blue));padding:14px 16px;display:flex;align-items:center;gap:10px">
+      <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:18px">🤖</div>
+      <div>
+        <div style="font-weight:700;color:white;font-size:14px">AI Ahli Gizi</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.8)">Powered by Claude AI · Siap membantu</div>
+      </div>
+    </div>
+    <div style="padding:14px">
+      <div id="chatMessages">
+        <div style="align-self:flex-start">
+          <div class="msg msg-ai">Halo! 👋 Saya AI Ahli Gizi. Tanyakan apa saja tentang gizi, diet, atau makanan sehat ya!</div>
+          <div class="msg-time">Sekarang</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input id="chatInput" class="input-field" placeholder="Tanyakan tentang gizi..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="send-btn" id="sendBtn" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+        ${['Apa itu IMT?','Makanan untuk hipertensi','Diet diabetes','Sumber protein terbaik'].map(q=>`
+        <button onclick="quickChat('${q}')" style="padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:12px;cursor:pointer;font-family:inherit;color:var(--text2)">${q}</button>`).join('')}
+      </div>
+    </div>
+  </div>
+  `;
+}
+
+function quickChat(q) {
+  document.getElementById('chatInput').value = q;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('sendBtn');
+  const area = document.getElementById('chatMessages');
+  const msg = input.value.trim();
+  if(!msg || btn.disabled) return;
+
+  input.value = '';
+  btn.disabled = true;
+
+  // user bubble
+  const userDiv = document.createElement('div');
+  userDiv.style.alignSelf = 'flex-end';
+  userDiv.innerHTML = `<div class="msg msg-user">${msg}</div><div class="msg-time" style="text-align:right">${now()}</div>`;
+  area.appendChild(userDiv);
+
+  // loading bubble
+  const loadDiv = document.createElement('div');
+  loadDiv.style.alignSelf = 'flex-start';
+  loadDiv.innerHTML = `<div class="msg msg-ai"><div class="loading-dots"><span></span><span></span><span></span></div></div>`;
+  area.appendChild(loadDiv);
+  area.scrollTop = area.scrollHeight;
+
+  chatHistory.push({role:'user',content:msg});
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: `Kamu adalah Ahli Gizi AI dalam aplikasi NutriCare. Jawab pertanyaan tentang gizi, diet, makanan sehat, dan kesehatan dalam bahasa Indonesia yang ramah dan mudah dipahami. Berikan saran praktis dan spesifik. Selalu ingatkan user untuk berkonsultasi dengan dokter untuk kondisi medis serius. Gunakan emoji yang relevan untuk membuat jawaban lebih menarik. Jawaban singkat dan padat (maks 200 kata).`,
+        messages: chatHistory
+      })
+    });
+
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Maaf, saya tidak dapat menjawab saat ini. Coba lagi nanti.';
+
+    loadDiv.innerHTML = `<div class="msg msg-ai">${reply.replace(/\n/g,'<br>')}</div><div class="msg-time">${now()}</div>`;
+    chatHistory.push({role:'assistant',content:reply});
+  } catch(e) {
+    loadDiv.innerHTML = `<div class="msg msg-ai">⚠️ Koneksi bermasalah. Pastikan terhubung ke internet dan coba lagi.</div>`;
+  }
+
+  btn.disabled = false;
+  area.scrollTop = area.scrollHeight;
+}
+
+function now() {
+  return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ============================================================
+// NOTIFIKASI
+// ============================================================
+function notifHTML() {
+  const notifs = [
+    {icon:'💬',bg:'#eff6ff',title:'Pesan dari Dr. Siti Rahayu',sub:'Jangan lupa minum obat pagi hari ya!',time:'10 menit lalu'},
+    {icon:'⚖️',bg:'#f0fdf4',title:'Pengingat Timbang Badan',sub:'Sudah waktunya catat berat badan Anda minggu ini',time:'1 jam lalu'},
+    {icon:'🥗',bg:'#fff7ed',title:'Reminder Makan Siang',sub:'Jangan skip makan siang, pastikan bergizi!',time:'2 jam lalu'},
+    {icon:'📋',bg:'#fdf4ff',title:'Jadwal Konsultasi',sub:'Konsultasi rutin Anda dijadwalkan besok pukul 10.00',time:'Kemarin'},
+  ];
+  return `
+  <p class="section-title">Notifikasi</p>
+  <div class="card">
+    ${notifs.map(n=>`
+    <div class="notif-item">
+      <div class="notif-icon" style="background:${n.bg}">${n.icon}</div>
+      <div>
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-sub">${n.sub}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function drawBBChart() {
+  const el = document.getElementById('bbChartCanvas');
+  if(!el) return;
+  new Chart(el, {
+    type:'line',
+    data:{
+      labels: weightHistory.map(w=>w.tgl),
+      datasets:[{
+        label:'Berat Badan (kg)',
+        data: weightHistory.map(w=>w.bb),
+        borderColor:'#00c896', backgroundColor:'rgba(0,200,150,.1)',
+        borderWidth:2.5, tension:.4, fill:true,
+        pointBackgroundColor:'#00c896', pointRadius:4
+      }]
+    },
+    options:{responsive:true, plugins:{legend:{display:false}}, scales:{y:{min:50}}}
+  });
+}
+
+function drawNutrisiChart() {
+  const el = document.getElementById('nutrisiChart');
+  if(!el) return;
+  new Chart(el, {
+    type:'doughnut',
+    data:{
+      labels:['Karbohidrat','Protein','Lemak'],
+      datasets:[{data:[55,25,20], backgroundColor:['#00c896','#2563eb','#f97316'], borderWidth:0}]
+    },
+    options:{responsive:true, plugins:{legend:{position:'bottom'}}}
+  });
+}
+
+function drawAgChart() {
+  const el = document.getElementById('agChart');
+  if(!el) return;
+  new Chart(el, {
+    type:'bar',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','Mei','Jun'],
+      datasets:[
+        {label:'Normal',data:[45,50,55,60,65,72],backgroundColor:'#00c896'},
+        {label:'Berisiko',data:[30,28,25,22,20,18],backgroundColor:'#f97316'},
+        {label:'Kritis',data:[20,18,15,14,12,10],backgroundColor:'#ef4444'},
+      ]
+    },
+    options:{responsive:true, scales:{x:{stacked:true},y:{stacked:true}}, plugins:{legend:{position:'bottom'}}}
+  });
+}
+
+function drawMonitorChart() {
+  const el = document.getElementById('monitorChart');
+  if(!el) return;
+  new Chart(el, {
+    type:'line',
+    data:{
+      labels: weightHistory.map(w=>w.tgl),
+      datasets:[{
+        label:'BB (kg)', data: weightHistory.map(w=>w.bb),
+        borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.1)',
+        borderWidth:2.5, tension:.4, fill:true, pointRadius:5, pointBackgroundColor:'#2563eb'
+      }]
+    },
+    options:{responsive:true, plugins:{legend:{display:false}}}
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+setTimeout(() => {
+  const u = localStorage.getItem('ncUser');
+  const r = localStorage.getItem('ncRole');
+  if(u && r) {
+    document.getElementById('pasienName').textContent = u;
+    document.getElementById('pasienAvatar').textContent = u[0].toUpperCase();
+    if(r==='pasien'){ showScreen('pasienDashboard'); showPasienSection('home'); }
+    else { showScreen('agDashboard'); showAgSection('home'); }
+  } else {
+    showScreen('welcomeScreen');
+  }
+}, 2200);
+</script>
+</body>
+</html>
